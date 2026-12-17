@@ -2,7 +2,7 @@
 
 > **狀態：PASS（依 30 fps 標準）**。2026-11-27 使用者決定把要求頻率由 60 fps 降為 30 fps，門檻改為 ≥ 28.5 fps、最大間隔 ≤ 66.7 ms（`camera-v4l2-1.1`）。dog1（2026-11-26）與 dog2（2026-11-27）的實測都是 fps 29.995、掉幀 0、錯誤 0，以新門檻重新判定為 PASS。原始 `result.json` 是 1.0 版產生的，判定仍寫 FAIL（門檻 57），保留不改。
 > 待決：應用層若之後需要 60 fps，要先查明並調整相機的曝光設定。
-> **1.2 版（2026-12-04）**：裝置改用 udev 固定名稱 `/dev/cam-front`、`/dev/cam-rear`（不再寫死 `/dev/video0`、`video1`），身分只比對 I2C 位址 `0039`／`003c`，不比對匯流排編號。判定標準不變。需先以 `AGX_SOM_Board_Test/.../project/camera/install_camera.sh` 安裝規則。
+> **1.2 版（2026-12-04）**：裝置改用 udev 固定名稱 `/dev/cam-front`、`/dev/cam-rear`（不再寫死 `/dev/video0`、`video1`），身分只比對 I2C 位址 `0039`／`003c`，不比對匯流排編號。判定標準不變。需先以 `system_test_project/project/camera/install_camera.sh` 安裝規則。
 
 ## 1. 目的
 
@@ -33,7 +33,7 @@
 ## 4. 執行方式
 
 ```bash
-cd ~/Documents/AGX_SOM_Board_Test/project
+cd ~/Documents/system_test_project/project
 ```
 
 | 情境 | 指令（感知板） |

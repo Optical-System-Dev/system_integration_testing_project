@@ -41,7 +41,7 @@
 在感知板的專案資料夾下執行：
 
 ```bash
-cd ~/Documents/AGX_SOM_Board_Test/project
+cd ~/Documents/system_test_project/project
 ```
 
 | 情境 | 指令（感知板） |

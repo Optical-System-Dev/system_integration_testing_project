@@ -114,3 +114,4 @@ AI 板照 [RUN_STEPS.md](RUN_STEPS.md) 第 20 步、運動板照 [MOTION_RUN_STE
 | 運動板型號（`BOARD_DISCOVERY` 記為 Orin Nano Super 開發套件，不是 AGX Orin） | 整機資訊 |
 | 兩塊板之間的連接方式 | SYS-01、SYS-05 |
 | GPIO02、GPIO04 實際接到什麼 | MB-06 |
+| CAN 開機自動啟動和馬達控制程式（`g2-control.service`）的部署：要不要開機自動執行、先後順序、由誰負責。建議 SIT 通過後才設定，用 systemd 服務呼叫 `innodisk_can_rename_start.sh`，不用原廠 `add_2_boot.sh`（它照 `ttyACM` 編號分配介面，開機時編號可能對調，腿會對錯）。說明見 `MOTION_SETUP.md` 的「目前流程沒有涵蓋的部分」 | MB-03、MB-04（部署後要斷電重開，不手動啟動，再跑一次 `can_iface_check.py` 確認）、SYS-03、SYS-05 |

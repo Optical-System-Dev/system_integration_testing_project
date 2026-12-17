@@ -79,14 +79,14 @@ sudo apt-get remove nvidia-l4t-gstreamer
 工具在專案的 `camera/stream/`，隨專案一起傳到板子，不用另外傳。
 
 ```bash
-ls ~/Documents/AGX_SOM_Board_Test/project/camera/stream     # 確認 7 個檔案都在
+ls ~/Documents/system_test_project/project/camera/stream     # 確認 7 個檔案都在
 ```
 
 在板子上：
 
 ```bash
 cd ~/camera-stream && ./stop.sh               # 先停掉原版（如果有在跑）
-cd ~/Documents/AGX_SOM_Board_Test/project/camera/stream && chmod +x server.py ./*.sh
+cd ~/Documents/system_test_project/project/camera/stream && chmod +x server.py ./*.sh
 ./check-deps.sh                               # 要看到 encoders: nvjpeg ...
 ./start.sh                                    # 背景執行；前景用 python3 server.py
 curl -s http://127.0.0.1:8080/status; echo
@@ -106,7 +106,7 @@ curl -s http://127.0.0.1:8080/status; echo
 2026-12-02 已在 `10.8.140.110` 確認：`exposure_mode=0` 是手動模式。切到手動後，`exposure_time`、`exposure_gain` 可以設定；`exposure_min_time`、`exposure_max_time` 則變成唯讀，它們只在自動模式下有作用。
 
 ```bash
-cd ~/Documents/AGX_SOM_Board_Test/project/camera/stream && chmod +x exposure_keys.py
+cd ~/Documents/system_test_project/project/camera/stream && chmod +x exposure_keys.py
 ./exposure_keys.py            # 調 /dev/video0（vizion-ctl 編號 0）
 ./exposure_keys.py -d 1       # 調 /dev/video1
 ```

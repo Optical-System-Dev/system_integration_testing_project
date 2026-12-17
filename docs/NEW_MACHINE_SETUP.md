@@ -49,7 +49,7 @@
 | 項目 | 內容 |
 |---|---|
 | 機器 | 相機（前、後）、LiDAR、USB Sensor Board、USB MIC、FN990（有 SIM 卡）、Wi-Fi/BT 模組、GPS 天線都接好 |
-| 傳檔 | 整個 `AGX_SOM_Board_Test/project` 資料夾複製到感知板的 `~/Documents/AGX_SOM_Board_Test/project`。確認底下有 `offline_pkgs/`、`20261106_we310k6_v9_3.zip`、`camera/` 內的驅動包和規則檔、`gps/` 內的兩支設定腳本（`offline_setup.sh` 的 3/7、4/7 會呼叫）、`i2c/i2c.py`（`board_test.py` 的 `i2c` 項目會呼叫它）、`lidar/lidar_livox.py`。複製前確認來源資料夾裡沒有別台留下的 `lidar/configure`（每台的 LiDAR 埠和 IP 不同，這個檔要在每台上各自產生） |
+| 傳檔 | 整個 `system_test_project/project` 資料夾複製到感知板的 `~/Documents/system_test_project/project`。確認底下有 `offline_pkgs/`、`20261106_we310k6_v9_3.zip`、`camera/` 內的驅動包和規則檔、`gps/` 內的兩支設定腳本（`offline_setup.sh` 的 3/7、4/7 會呼叫）、`i2c/i2c.py`（`board_test.py` 的 `i2c` 項目會呼叫它）、`lidar/lidar_livox.py`。複製前確認來源資料夾裡沒有別台留下的 `lidar/configure`（每台的 LiDAR 埠和 IP 不同，這個檔要在每台上各自產生） |
 | 運動板 | 另見 [MOTION_SETUP.md](MOTION_SETUP.md) 的「環境準備」 |
 | 不用另外傳 | 相機驗證程式（`camera/camera_v4l2.py`）和串流工具（`camera/stream/`）都已在專案內 |
 | 帳號 | 感知板上要有 `syncrobotic` 帳號（`id syncrobotic` 有輸出）。LiDAR 供電服務用這個帳號執行，沒有這個帳號時階段 1 不會安裝它，並列為失敗 |
@@ -60,7 +60,7 @@
 先檢查 Python 腳本的語法。沒有任何輸出才是通過；有 `SyntaxError` 就停下來回報，不要往下做：
 
 ```bash
-cd ~/Documents/AGX_SOM_Board_Test/project
+cd ~/Documents/system_test_project/project
 python3 -m py_compile board_test.py check_env.py i2c/i2c.py led/led_ctrl.py lidar/lidar_livox.py lidar/lidar_status.py lidar/lidar_raw_capture.py lidar/lidar_pwr.py
 ```
 
@@ -107,7 +107,7 @@ sync && sudo poweroff
 ## 階段 3：開機後確認環境（感知板）
 
 ```bash
-cd ~/Documents/AGX_SOM_Board_Test/project
+cd ~/Documents/system_test_project/project
 sudo python3 check_env.py
 sudo bash camera/install_camera.sh --verify
 sudo bash camera/install_camera.sh --configure-camera     # 每台一次：自動曝光、自動白平衡、旋轉 180°，寫入相機記憶體
@@ -123,7 +123,7 @@ sudo bash camera/install_camera.sh --configure-camera     # 每台一次：自�
 `--verify` 只確認裝置連結和出圖，**串流看得到畫面也不代表前後沒接反**，要用畫面內容確認。
 
 ```bash
-cd ~/Documents/AGX_SOM_Board_Test/project/camera/stream && chmod +x server.py ./*.sh
+cd ~/Documents/system_test_project/project/camera/stream && chmod +x server.py ./*.sh
 ./check-deps.sh          # 要看到 Dependencies OK; encoders: nvjpeg software
 ./start.sh --devices /dev/cam-front /dev/cam-rear    # 背景執行；第一個畫面是前相機，第二個是後相機
 ```
@@ -150,7 +150,7 @@ sudo ip addr add <目的地IP>/32 dev <埠>
 5. **把埠和兩個 IP 記錄到 `lidar/configure`**（第 3.5 節）。上一步通過後才記錄：
 
 ```bash
-cd ~/Documents/AGX_SOM_Board_Test/project
+cd ~/Documents/system_test_project/project
 printf '# %s %s\nLIDAR_PORT=%s\nLIDAR_IP=%s\nLIDAR_HOST_IP=%s\n' "$(tr -d '\0' < /proc/device-tree/serial-number)" "$(date +%F)" <埠> <LiDAR IP> <目的地IP> > lidar/configure && cat lidar/configure
 ```
 
@@ -213,7 +213,7 @@ sudo python3 board_test.py --manual --board-sn "$(tr -d '\0' < /proc/device-tree
 先關掉串流程式 `server.py`，照明要正常。
 
 ```bash
-cd ~/Documents/AGX_SOM_Board_Test/project
+cd ~/Documents/system_test_project/project
 python3 camera/camera_v4l2.py
 ```
 
@@ -229,7 +229,7 @@ python3 camera/camera_v4l2.py
 
 ```bash
 sudo ss -ulpn | grep -E ':56[234]01'      # 沒有輸出才能繼續
-cd ~/Documents/AGX_SOM_Board_Test/project
+cd ~/Documents/system_test_project/project
 python3 lidar/lidar_livox.py --host-ip <目的地IP> --lidar-ip <LiDAR IP>
 ```
 

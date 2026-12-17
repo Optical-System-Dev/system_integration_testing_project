@@ -9,7 +9,7 @@
 
 運動板 IP `192.168.10.200`，帳號 `nvidia`；感知板是 `192.168.10.100`，同一網段，直接連線。每次 `ssh`、`scp` 都要輸入運動板的密碼。
 
-除非另外註明，所有指令都在運動板的 `~/project` 下執行。標「在感知板上」的指令要在感知板的專案資料夾 `~/Documents/AGX_SOM_Board_Test/project` 下執行。
+除非另外註明，所有指令都在運動板的 `~/motion_board_test_project` 下執行。標「在感知板上」的指令要在感知板的專案資料夾 `~/Documents/system_test_project/project` 下執行。
 
 ## 全程禁止
 
@@ -29,16 +29,17 @@ ping -c 3 192.168.10.200
 
 通過條件：有回應。
 
-**在感知板上**傳檔（新機器或程式有更新時才做；會覆蓋運動板上同名的檔案，運動板已經有這些檔案而且沒更新時跳過）。來源是階段 0 一起複製過來的 `motion_board_module/`：
+**在感知板上**傳檔（新機器或程式有更新時才做；會覆蓋運動板 `~/motion_board_test_project/` 裡同名的檔案，運動板已經有這些檔案而且沒更新時跳過）。來源是階段 0 一起複製過來的 `motion_board_module/`，把它底下的全部內容放到運動板的 `~/motion_board_test_project/`：
 
 ```bash
-cd ~/Documents/AGX_SOM_Board_Test/project/motion_board_module && ssh nvidia@192.168.10.200 'mkdir -p ~/project' && scp imu/imu_yis.py nvidia@192.168.10.200:~/ && scp -r can_adapter_check.py can_iface_check.py motor_can_check.py innodisk_can_rename_start.sh motor_can nvidia@192.168.10.200:~/project/
+cd ~/Documents/system_test_project/project/motion_board_module && ssh nvidia@192.168.10.200 'mkdir -p ~/motion_board_test_project' && scp -r ./* nvidia@192.168.10.200:~/motion_board_test_project/
 ```
 
-放置位置照 `MOTION_SETUP.md` 的「要放到運動板的檔案」：
+放好後運動板上的位置（見 `MOTION_SETUP.md` 的「要放到運動板的檔案」）：
 
-- `imu/imu_yis.py` → `~/`
-- `can_adapter_check.py`、`can_iface_check.py`、`motor_can_check.py`、`innodisk_can_rename_start.sh`、整個 `motor_can/` → `~/project/`，放在同一層
+- `~/motion_board_test_project/imu/imu_yis.py`
+- `~/motion_board_test_project/` 底下：`can_adapter_check.py`、`can_iface_check.py`、`motor_can_check.py`、`innodisk_can_rename_start.sh`、`motor_can/`，在同一層
+- 其他資料夾（`bms_can/`、`led_ws2814/`、`stop_gpio/`、`uart/` 等）也會一起放過去，但這份流程不執行它們；`uart/serial_test.py` 照「全程禁止」不要執行
 
 **在感知板上**登入運動板，之後第 1–7 步的運動板指令都在這個連線裡下：
 
@@ -55,7 +56,7 @@ hostname; whoami
 確認檔案：
 
 ```bash
-ls ~/imu_yis.py ~/project/can_adapter_check.py ~/project/can_iface_check.py ~/project/motor_can_check.py ~/project/innodisk_can_rename_start.sh ~/project/motor_can/emucd_64
+ls ~/motion_board_test_project/imu/imu_yis.py ~/motion_board_test_project/can_adapter_check.py ~/motion_board_test_project/can_iface_check.py ~/motion_board_test_project/motor_can_check.py ~/motion_board_test_project/innodisk_can_rename_start.sh ~/motion_board_test_project/motor_can/emucd_64
 ```
 
 通過條件：六個檔案都列出來，沒有 `No such file`。
@@ -63,7 +64,7 @@ ls ~/imu_yis.py ~/project/can_adapter_check.py ~/project/can_iface_check.py ~/pr
 ### 2. 補執行權限
 
 ```bash
-cd ~/project && chmod +x motor_can/emucd_64 motor_can/utility/emucd_64
+cd ~/motion_board_test_project && chmod +x motor_can/emucd_64 motor_can/utility/emucd_64
 ```
 
 通過條件：沒有錯誤訊息。
@@ -75,20 +76,20 @@ cd ~/project && chmod +x motor_can/emucd_64 motor_can/utility/emucd_64
 機器人靜止 10 秒，期間不要操作馬達控制程式和 CAN。
 
 ```bash
-cd ~/project && python3 ~/imu_yis.py
+cd ~/motion_board_test_project && python3 imu/imu_yis.py
 ```
 
-通過條件：PASS。結果存在執行目錄下，也就是 `~/project/imu-results/`。
+通過條件：PASS。結果存在執行目錄下，也就是 `~/motion_board_test_project/imu-results/`。
 
 ### 4. CAN 轉接器辨識（MB-02）
 
 只讀，不啟用介面、不收發 CAN，不需要 sudo。
 
 ```bash
-cd ~/project && python3 can_adapter_check.py
+cd ~/motion_board_test_project && python3 can_adapter_check.py
 ```
 
-通過條件：`OVERALL: PASS`（C1–C4、C6 都過；C5 只記錄）。Log 和 JSON 存在 `~/project/test_logs/`。
+通過條件：`OVERALL: PASS`（C1–C4、C6 都過；C5 只記錄）。Log 和 JSON 存在 `~/motion_board_test_project/test_logs/`。
 
 | 結果 | 下一步 |
 |---|---|
@@ -102,7 +103,7 @@ cd ~/project && python3 can_adapter_check.py
 先確認：機器狗架高、馬達有電、急停可及、`g2_deploy_rs` 沒在跑。
 
 ```bash
-cd ~/project && bash innodisk_can_rename_start.sh
+cd ~/motion_board_test_project && bash innodisk_can_rename_start.sh
 ```
 
 - 腳本內部會用 `sudo`，可能要輸入密碼。
@@ -154,13 +155,13 @@ exit
 **在感知板上**把運動板的結果複製到感知板的 `motion-results/`：
 
 ```bash
-cd ~/Documents/AGX_SOM_Board_Test/project && mkdir -p motion-results && scp -r 'nvidia@192.168.10.200:~/project/test_logs' 'nvidia@192.168.10.200:~/project/imu-results' motion-results/
+cd ~/Documents/system_test_project/project && mkdir -p motion-results && scp -r 'nvidia@192.168.10.200:~/motion_board_test_project/test_logs' 'nvidia@192.168.10.200:~/motion_board_test_project/imu-results' motion-results/
 ```
 
 通過條件：`motion-results/test_logs/`、`motion-results/imu-results/` 都有這次的檔案。
 
 - `test_logs/`：第 4–6 步的 log 和 JSON。
-- `imu-results/`：第 3 步的結果。IMU 若不是照第 3 步在 `~/project` 下執行，結果會在執行時所在目錄的 `imu-results/`，照 `imu_yis.py` 最後印出的「結果資料夾」路徑改拉那個資料夾。
+- `imu-results/`：第 3 步的結果。IMU 若不是照第 3 步在 `~/motion_board_test_project` 下執行，結果會在執行時所在目錄的 `imu-results/`，照 `imu_yis.py` 最後印出的「結果資料夾」路徑改拉那個資料夾。
 - 第 5 步啟動腳本的完整輸出和運動板序號，另外記下來。
 
 這些和感知板的結果放在一起，以**感知板**的 Jetson 序號命名（整機一份 SIT 報告）。接著回到 [RUN_STEPS.md](RUN_STEPS.md) 做第 19、20 步。

@@ -4,7 +4,7 @@
 >
 > **只要照順序下指令**：看同資料夾的 [MOTION_RUN_STEPS.md](MOTION_RUN_STEPS.md)（7 步，含每一步的通過條件）。本文件是各項目的說明、前置條件和排除方式。
 >
-> **路徑說明**：本文件在 `docs/`。文中 repo 裡的路徑都相對於 `project/motion_board_module/`；運動板上的路徑會寫明 `~/project/` 或 `~/`。
+> **路徑說明**：本文件在 `docs/`。文中 repo 裡的路徑都相對於 `project/motion_board_module/`；運動板上的路徑會寫明 `~/motion_board_test_project/`。
 >
 > **已在運動板實機跑過**：
 >
@@ -29,12 +29,12 @@
 | 主機名稱 | `tegra-ubuntu` | 已確認（實機） |
 | 帳號 | `nvidia` | 已確認（實機） |
 | IP | `192.168.10.200`，和感知板（`192.168.10.100`）同網段，從感知板直接 `ssh` | 使用者提供（2026-12-11）。`imu/README.md` 和 `BOARD_DISCOVERY_arc6n0-syr.md` 記的 `192.168.1.120` 是舊紀錄 |
-| 專案路徑 | CAN 程式放 `~/project/`（`/home/nvidia/project/`）；IMU 程式放 `~/` | 實機用法 |
+| 專案路徑 | `motion_board_module/` 的內容整個放在 `~/motion_board_test_project/`（`/home/nvidia/motion_board_test_project/`）；IMU 程式在 `~/motion_board_test_project/imu/` | 2026-12-11 起的做法（使用者決定） |
 | 型號 | 硬體探查紀錄 `BOARD_DISCOVERY_arc6n0-syr.md` 記為 Orin Nano Super 開發套件，不是 AGX Orin | **待確認** |
 | CAN 轉接器 | 兩個 Innodisk EMUC USB 轉 CAN（USB ID `196d:f001`），驅動 `emuc2socketcan.ko`、常駐程式 `emucd_64` v4.3 | 已確認（實機） |
 | 馬達 CAN | USB 埠 2 的轉接器 → `can1`、`can4`；USB 埠 3 → `can2`、`can3`；1 Mbps，CAN2.0B | 已確認（實機） |
 | 腿位對應 | 腳本註解寫 `can1`=右後、`can2`=右前、`can3`=左前、`can4`=左後 | **未驗證** |
-| CAN 啟動腳本 | `innodisk_can_rename_start.sh`（2026-12-10 修改版），在 `~/project/` 直接執行，不需另外設環境變數 | 已確認（實機，2026-12-11） |
+| CAN 啟動腳本 | `innodisk_can_rename_start.sh`（2026-12-10 修改版），在 `~/motion_board_test_project/` 直接執行，不需另外設環境變數 | 已確認（實機，2026-12-11） |
 | 馬達 | 每條腿關節 ID 2、3、4，共 12 顆 | 已確認（實機，MB-04） |
 | IMU | Yesense YIS 系列，`/dev/ttyTHS0`，115200 baud | 已確認（實機）；型號待確認 |
 
@@ -44,14 +44,18 @@
 
 | repo 裡的位置 | 放到運動板 | 用途 |
 |---|---|---|
-| `imu/imu_yis.py` | `~/` | MB-01 |
-| `can_adapter_check.py` | `~/project/` | MB-02 |
-| `can_iface_check.py` | `~/project/` | MB-03 |
-| `innodisk_can_rename_start.sh` | `~/project/` | MB-03 啟動 CAN 介面 |
-| `motor_can/`（整個資料夾） | `~/project/motor_can/` | `emucd_64`、驅動原始碼、設定檔 |
-| `motor_can_check.py` | `~/project/` | MB-04 |
+整個 `motion_board_module/` 底下的內容都放到運動板的 `~/motion_board_test_project/`，保持原本的資料夾結構。測試會用到的：
 
-`can_adapter_check.py`、`innodisk_can_rename_start.sh` 都預設 `motor_can/` 在同一層，不要拆開放。
+| repo 裡的位置 | 運動板上的位置 | 用途 |
+|---|---|---|
+| `imu/imu_yis.py` | `~/motion_board_test_project/imu/imu_yis.py` | MB-01 |
+| `can_adapter_check.py` | `~/motion_board_test_project/` | MB-02 |
+| `can_iface_check.py` | `~/motion_board_test_project/` | MB-03 |
+| `innodisk_can_rename_start.sh` | `~/motion_board_test_project/` | MB-03 啟動 CAN 介面 |
+| `motor_can/`（整個資料夾） | `~/motion_board_test_project/motor_can/` | `emucd_64`、驅動原始碼、設定檔 |
+| `motor_can_check.py` | `~/motion_board_test_project/` | MB-04 |
+
+其他資料夾（`bms_can/`、`led_ws2814/`、`stop_gpio/`、`uart/` 等）會一起放過去，但目前的測試流程不執行它們。`can_adapter_check.py`、`innodisk_can_rename_start.sh` 都預設 `motor_can/` 在同一層，所以要整包放，不要拆開。
 
 **傳檔方式**：從感知板 `scp` 過去。感知板在階段 0 已複製整個 `project/`，其中的 `motion_board_module/` 就是來源；指令見 [MOTION_RUN_STEPS.md](MOTION_RUN_STEPS.md) 第 1 步。`imu/README.md` 第 4 節的「從筆電經感知板跳到運動板（`scp -J`）」是舊做法，IP 也是舊的。
 
@@ -60,12 +64,12 @@
 從 Windows 複製過去的檔案會掉執行權限。`emucd_64` 沒有執行權限時，MB-02 的 C6 會 FAIL，MB-03 的啟動也會失敗：
 
 ```bash
-cd ~/project && chmod +x motor_can/emucd_64 motor_can/utility/emucd_64
+cd ~/motion_board_test_project && chmod +x motor_can/emucd_64 motor_can/utility/emucd_64
 ```
 
 ### CAN 驅動（`emuc2socketcan.ko`）
 
-- MB-02 的 C6 會檢查驅動已裝在目前 kernel 的 `/lib/modules/<版本>/` 底下、列在 `modules.dep`、版本和 kernel 相符。2026-12-10 實機那台已經裝好（`kernel/drivers/net/can/`，`5.15.185-tegra`）。
+- MB-02 的 C6 會檢查驅動已裝在目前 kernel 的 `/lib/modules/<版本>/` 底下、列在 `modules.dep`、版本和 kernel 相符。2026-12-10 實機那台是之前就裝好的（`kernel/drivers/net/can/`，`5.15.185-tegra`）；新機運動板正常情況下不會預先裝好驅動。
 - **新運動板怎麼安裝驅動，目前沒有寫好的步驟（待確認）**。`motor_can/start.sh` 會複製並載入模組，但它同時會照 `ttyACM` 編號啟動 `emucd_64`，對應可能和 USB 位置不一致，不適合直接當安裝步驟。
 
 ## 各測試項目
@@ -150,3 +154,14 @@ D6 收到 0 個封包本身分不出是馬達不主動送資料，還是沒接�
 - **MB-06 急停按鈕、MB-07 狀態燈**：接線待確認，還沒有測試程式。
 - **腿位對應**：MB-04 只確認每個介面都有 ID 2、3、4 的馬達回覆，分不出是哪一條腿。要等會讓馬達出力的測試項才能驗。
 - **測完要不要關掉 CAN 介面**：MB-03 之後 `emucd_64` 一直在跑、介面保持啟用，會不會影響之後 `g2_deploy_rs` 啟動，目前不知道。
+- **CAN 開機自動啟動（部署階段，不在測試流程裡）**：新機運動板刷的是公司映像檔，馬達控制程式（`g2-control.service`）不會開機自動執行，CAN 也不會自動啟用。測試階段 CAN 一律由 MB-03 手動啟動，不設定開機自動啟動，也不用 `motor_can/bootexec/add_2_boot.sh`。建議順序（2026-12-11 討論，細節待運動控制負責人確認）：
+
+  | 階段 | 做什麼 |
+  |---|---|
+  | 1. 安裝（測試前） | 放 CAN 驅動並 `depmod`、帳號加入 `dialout`、放測試程式。不設定開機自動啟動 |
+  | 2. SIT 測試 | 照 [MOTION_RUN_STEPS.md](MOTION_RUN_STEPS.md)，CAN 由 MB-03 手動啟動 |
+  | 3. 部署（SIT 通過後） | 設定 CAN 開機自動啟動，再設定 `g2-control.service`，讓它在 CAN 啟動之後才開始 |
+  | 4. 部署後確認 | 照規則斷電重開，**不手動**執行啟動腳本，直接跑 `can_iface_check.py`；D1–D5 都通過才代表開機自動啟動有效 |
+
+  - **不建議用原廠 `add_2_boot.sh` 做開機自動啟動**：它裝的 `run_emucd`（`/etc/init.d`）照 `/etc/script_cfgs/dev_*.sh` 寫死的 `ttyACM0`、`ttyACM1` 分配 CAN 介面。`ttyACM` 編號取決於開機時哪個轉接器先被認到，不保證每次一樣；對調時 `can1`–`can4` 會對到別的腿，控制程式的命令會送到錯的腿。MB-02 的 C4 通過只代表檢查當下一致。建議改寫一個 systemd 服務呼叫 `innodisk_can_rename_start.sh`（照 USB 實體位置分配）。
+  - **待確認**：控制程式要不要開機自動執行、和 CAN 服務的先後；部署由誰負責（測試這邊負責的話要另寫 systemd 服務檔，否則只把階段 4 交給部署的人）。

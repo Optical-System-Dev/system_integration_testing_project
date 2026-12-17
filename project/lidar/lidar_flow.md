@@ -115,7 +115,7 @@ sudo ip route add <LiDAR IP>/32 dev <埠>
 3.4 的三項都通過後才記錄，避免把錯的值存下來。在專案資料夾下執行，把三個代號換成實際的值：
 
 ```bash
-cd ~/Documents/AGX_SOM_Board_Test/project
+cd ~/Documents/system_test_project/project
 printf '# %s %s\nLIDAR_PORT=%s\nLIDAR_IP=%s\nLIDAR_HOST_IP=%s\n' "$(tr -d '\0' < /proc/device-tree/serial-number)" "$(date +%F)" <埠> <LiDAR IP> <目的地 IP> > lidar/configure && cat lidar/configure
 ```
 
@@ -141,7 +141,7 @@ LIDAR_HOST_IP=192.168.1.103
 - **下次開機可以沿用**：略過 3.1、3.2，載入後直接做 3.3（臨時 IP 斷電就消失，還是要重加）和 3.4。
 
 ```bash
-cd ~/Documents/AGX_SOM_Board_Test/project
+cd ~/Documents/system_test_project/project
 . lidar/configure && sudo ip addr add "$LIDAR_HOST_IP/32" dev "$LIDAR_PORT"
 . lidar/configure && ip -br addr show "$LIDAR_PORT"; ip route get "$LIDAR_IP"; ping -c 3 -I "$LIDAR_PORT" "$LIDAR_IP"
 ```
@@ -175,7 +175,7 @@ python3 lidar_livox.py --host-ip <目的地 IP> --lidar-ip <LiDAR IP>
 已經做過 3.5 的話，可以在專案資料夾下用記錄的值執行：
 
 ```bash
-cd ~/Documents/AGX_SOM_Board_Test/project
+cd ~/Documents/system_test_project/project
 . lidar/configure && python3 lidar/lidar_livox.py --host-ip "$LIDAR_HOST_IP" --lidar-ip "$LIDAR_IP"
 ```
 

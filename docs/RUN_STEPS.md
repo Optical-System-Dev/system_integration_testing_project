@@ -5,7 +5,7 @@
 >
 > **2026-12-08 修改過的檔案都還沒在 Orin 上跑過**，也沒做過語法檢查，所以第 2 步一定要先做。第一次照這份執行時，請保留每一步的輸出。
 
-除非另外註明，所有指令都在感知板上、專案資料夾 `~/Documents/AGX_SOM_Board_Test/project` 下執行。
+除非另外註明，所有指令都在感知板上、專案資料夾 `~/Documents/system_test_project/project` 下執行。
 
 ## 全程禁止
 
@@ -31,7 +31,7 @@ Jetson 序號（機器編號）不用手動記：指令裡的 `"$(tr -d '\0' < /
 ## 開始前（階段 0）
 
 - 硬體接好：前後相機、LiDAR、USB Sensor Board、USB MIC、FN990（含 SIM 卡）、Wi-Fi/BT 模組、GPS 天線。
-- 整個 `project/` 資料夾複製到感知板的 `~/Documents/AGX_SOM_Board_Test/project`。複製前確認裡面沒有別台留下的 `lidar/configure`。
+- 整個 `project/` 資料夾複製到感知板的 `~/Documents/system_test_project/project`。複製前確認裡面沒有別台留下的 `lidar/configure`。
 - 運動板接在第 18 步之後測，見下面的「運動板測試」和 [MOTION_RUN_STEPS.md](MOTION_RUN_STEPS.md)。
 - 感知板上要有 `syncrobotic` 帳號。
 
@@ -42,7 +42,7 @@ Jetson 序號（機器編號）不用手動記：指令裡的 `"$(tr -d '\0' < /
 ### 1. 進專案資料夾，確認帳號和序號
 
 ```bash
-cd ~/Documents/AGX_SOM_Board_Test/project && id syncrobotic && cat /proc/device-tree/serial-number; echo
+cd ~/Documents/system_test_project/project && id syncrobotic && cat /proc/device-tree/serial-number; echo
 ```
 
 通過條件：`id` 有輸出；最後一行是 Jetson 序號，不是空的。序號不用記，後面的指令會自己讀。
@@ -82,7 +82,7 @@ sync && sudo poweroff
 ### 5. 環境檢查
 
 ```bash
-cd ~/Documents/AGX_SOM_Board_Test/project && sudo python3 check_env.py
+cd ~/Documents/system_test_project/project && sudo python3 check_env.py
 ```
 
 通過條件：全部 OK。MISSING 表示驅動或設定有問題，回第 3 步；WARN 通常是硬體沒接好。
@@ -134,7 +134,7 @@ cd camera/stream && chmod +x server.py ./*.sh && ./check-deps.sh && ./start.sh -
 看完一定要停掉串流，再回專案資料夾。沒停的話第 17 步會失敗：
 
 ```bash
-./stop.sh; cd ~/Documents/AGX_SOM_Board_Test/project
+./stop.sh; cd ~/Documents/system_test_project/project
 ```
 
 ## C. LiDAR 網路設定（階段 3）
@@ -224,7 +224,7 @@ LIDAR_HOST_IP=192.168.1.103
 臨時 IP 斷電就消失，所以每次開機都要重加。先做第 9 步，再做：
 
 ```bash
-cd ~/Documents/AGX_SOM_Board_Test/project && . lidar/configure && sudo ip addr add "$LIDAR_HOST_IP/32" dev "$LIDAR_PORT"
+cd ~/Documents/system_test_project/project && . lidar/configure && sudo ip addr add "$LIDAR_HOST_IP/32" dev "$LIDAR_PORT"
 ```
 
 ```bash
