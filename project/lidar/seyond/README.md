@@ -12,7 +12,20 @@
 | `setup-m20-ai-network-20261217-165216.deb` | M20 AI 網路套件，建立 `br0` 與兩個成員埠的 NetworkManager 設定 |
 | `seyond-ros2-foxy-3.103.11-rv3.6.8-arm.deb` | ROS 2 Foxy 驅動（arm64），套件名稱 `seyond-foxy-driver`，ROS 套件名稱 `seyond` |
 | `inno-lidar-sdk-release-client-sdk-3.103.11-arm-public.tgz` | Seyond Client SDK，內含點雲接收範例 `demo` 和設備診斷工具 `innovusion_lidar_util` |
-| `seyond_sw_ros.tar.gz` | ROS 驅動原始碼與設定範例，內附 `VERSION` 為 `release-client-sdk-3.103.11-rv3.6.8` |
+| `seyond_sw_ros.tar.gz`（不在 git 內，見下方說明） | ROS 驅動原始碼與設定範例，內附 `VERSION` 為 `release-client-sdk-3.103.11-rv3.6.8` |
+
+**`seyond_sw_ros.tar.gz` 不放進 git**：
+
+- 原因：壓縮檔內有兩支 Seyond 的建置腳本寫死了阿里雲 OSS 的存取金鑰（`src/seyond_lidar_ros/src/inno_sdk/build/oss_upload.py`、`src/seyond_lidar_ros/src/inno_sdk/build/download-sdk-release.py`），GitHub 的 push protection 會拒絕推送。這是 Seyond 的帳號，不是本專案的；不要在 GitHub 上選擇允許這組金鑰。
+- 驗證流程不會用到這兩支腳本。為了保持原廠檔案不變，整個壓縮檔不納入 git，也不另外修改重包。
+- 需要時從 Seyond 的原始交付取得，放回本目錄，用 SHA-256 確認是同一個檔案：
+
+```bash
+sha256sum seyond_sw_ros.tar.gz
+# 249dd2c591fcac1adadf7fda358c1498938bac2345ace316469220b36154bdf6
+```
+
+- 這個檔案其實沒有壓縮（GNU tar），只是副檔名是 `.tar.gz`。解開用 `tar -xf seyond_sw_ros.tar.gz`。
 
 ## 2. 測試前記錄
 
@@ -112,7 +125,7 @@ LIDAR_IP=172.168.1.10
 
 平常的整合驗證使用上述查詢。`set_ip_address`、`set_network` 會修改 LiDAR 網路設定。若需變更，先記錄原 IP、遮罩與閘道。廠商的 `set_ip_address` 流程是在舊 IP 下發變更後對舊 IP 執行 `soft_reboot`，再改用新 IP 查詢。`set_config`、`set_framerate`、`set_vertical_roi` 會修改設備參數。`soft_reboot` 重啟 LiDAR 本體，`stop` 停止裝置端點雲服務，兩者都會中斷當前收流。`start` 和 `raw_raw_capture` 用於原始資料擷取，依實機韌體支援情況與 `help` 說明操作。
 
-指令依這版 ARM64 執行檔及 `seyond_sw_ros.tar.gz` 內的 `src/seyond_lidar_ros/src/inno_sdk/docs/innovusion_lidar_util.md` 核對。
+指令依這版 ARM64 執行檔及 `seyond_sw_ros.tar.gz` 內的 `src/seyond_lidar_ros/src/inno_sdk/docs/innovusion_lidar_util.md` 核對（這個壓縮檔不在 git 內，取得方式見第 1 節）。
 
 ### 3.3 用 Seyond Client SDK Demo 確認點雲收流
 

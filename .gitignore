@@ -45,6 +45,11 @@ lidar-results/
 # (lidar/lidar_flow.md section 3.5). Differs per unit, never commit it.
 project/lidar/configure
 
+# Vendor ROS source archive: two build scripts inside contain Seyond's Alibaba Cloud
+# OSS keys, so GitHub push protection rejects it. Keep it local only
+# (project/lidar/seyond/README.md section 1).
+project/lidar/seyond/seyond_sw_ros.tar.gz
+
 # Offline apt cache metadata (keep .deb / .whl files tracked)
 project/offline_pkgs/deb/partial/
 project/offline_pkgs/deb/lock
